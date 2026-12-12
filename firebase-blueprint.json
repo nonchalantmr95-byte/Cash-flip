@@ -1,0 +1,331 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Authenticated user account record with contact, localization, role, and account status.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "phoneNumber": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 4 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "language": { "type": "string", "minLength": 2, "maxLength": 10 },
+        "role": { "type": "string", "enum": ["user", "admin"] },
+        "status": { "type": "string", "enum": ["active", "suspended"] },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "referredByUid": { "type": "string", "maxLength": 128 },
+        "referredByCode": { "type": "string", "maxLength": 32 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "fullName", "email", "phoneNumber", "countryCode", "currency", "language", "role", "status", "referralCode", "createdAt", "updatedAt"]
+    },
+    "Profile": {
+      "title": "Profile",
+      "description": "Non-PII public profile record for referral attribution and task leaderboards.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "displayName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 4 },
+        "completedTasksCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "referralCode", "countryCode", "completedTasksCount", "updatedAt"]
+    },
+    "ReferralCode": {
+      "title": "ReferralCode",
+      "description": "Maps unique referral codes to referrer UIDs without exposing PII.",
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "minLength": 4, "maxLength": 32, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ownerName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["code", "ownerUid", "ownerName", "createdAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User wallet ledger storing available, pending, and aggregate earning balances.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "availableBalance": { "type": "number" },
+        "pendingBalance": { "type": "number" },
+        "totalEarnings": { "type": "number" },
+        "referralEarnings": { "type": "number" },
+        "totalDeposits": { "type": "number" },
+        "totalWithdrawals": { "type": "number" },
+        "totalTaskRewards": { "type": "number" },
+        "qualifyingDepositTotal": { "type": "number" },
+        "isWithdrawalEligible": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "availableBalance", "pendingBalance", "totalEarnings", "referralEarnings", "totalDeposits", "totalWithdrawals", "totalTaskRewards", "qualifyingDepositTotal", "isWithdrawalEligible", "updatedAt"]
+    },
+    "Deposit": {
+      "title": "Deposit",
+      "description": "Manual bank transfer deposit submission awaiting admin verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "amount": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "bankName": { "type": "string", "maxLength": 64 },
+        "accountNumber": { "type": "string", "maxLength": 32 },
+        "accountName": { "type": "string", "maxLength": 120 },
+        "senderName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "paymentReference": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "receiptData": { "type": "string", "maxLength": 250000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "userEmail", "amount", "currency", "bankName", "accountNumber", "accountName", "senderName", "paymentReference", "receiptData", "status", "createdAt", "updatedAt"]
+    },
+    "Withdrawal": {
+      "title": "Withdrawal",
+      "description": "User bank withdrawal request subject to eligibility, balance, and admin approval.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "amount": { "type": "number" },
+        "bankName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "accountNumber": { "type": "string", "minLength": 6, "maxLength": 32 },
+        "accountName": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected", "completed"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "userEmail", "amount", "bankName", "accountNumber", "accountName", "status", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Immutable financial transaction ledger entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal", "withdrawal_refund", "task_reward", "referral_reward", "service_purchase", "airtime_to_cash", "admin_adjustment"] },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "amount": { "type": "number" },
+        "direction": { "type": "string", "enum": ["credit", "debit"] },
+        "status": { "type": "string", "enum": ["pending", "completed", "failed", "rejected"] },
+        "reference": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "type", "title", "description", "amount", "direction", "status", "reference", "createdAt"]
+    },
+    "Task": {
+      "title": "Task",
+      "description": "Social media earning task managed by administrators.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "title": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "platform": { "type": "string", "enum": ["tiktok", "instagram", "facebook", "other"] },
+        "taskType": { "type": "string", "enum": ["follow", "like", "other"] },
+        "instructions": { "type": "string", "minLength": 5, "maxLength": 1200 },
+        "rewardAmount": { "type": "number" },
+        "socialLink": { "type": "string", "minLength": 8, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["active", "paused"] },
+        "completionCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "platform", "taskType", "instructions", "rewardAmount", "socialLink", "status", "completionCount", "createdAt", "updatedAt"]
+    },
+    "TaskSubmission": {
+      "title": "TaskSubmission",
+      "description": "User proof submission for an earning task keyed deterministically by taskId_userId.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 260 },
+        "taskId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "taskTitle": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "platform": { "type": "string", "enum": ["tiktok", "instagram", "facebook", "other"] },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "rewardAmount": { "type": "number" },
+        "proofHandle": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "proofNote": { "type": "string", "maxLength": 600 },
+        "proofImage": { "type": "string", "maxLength": 250000 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "adminNote": { "type": "string", "maxLength": 500 },
+        "reviewedBy": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "taskId", "taskTitle", "platform", "userId", "userName", "userEmail", "rewardAmount", "proofHandle", "proofNote", "status", "createdAt", "updatedAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Tracks referrer-referred relationship and verified reward payout.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referrerName": { "type": "string", "maxLength": 120 },
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredName": { "type": "string", "maxLength": 120 },
+        "referredEmail": { "type": "string", "maxLength": 180 },
+        "rewardAmount": { "type": "number" },
+        "status": { "type": "string", "enum": ["pending", "credited", "flagged", "rejected"] },
+        "eligibilityMet": { "type": "boolean" },
+        "suspiciousReason": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referrerUid", "referrerName", "referredUid", "referredName", "referredEmail", "rewardAmount", "status", "eligibilityMet", "createdAt", "updatedAt"]
+    },
+    "ServiceOrder": {
+      "title": "ServiceOrder",
+      "description": "Digital utility purchase or airtime-to-cash conversion order.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "serviceType": { "type": "string", "enum": ["airtime", "data", "airtime_to_cash", "electricity", "cable_tv", "gift_card"] },
+        "provider": { "type": "string", "minLength": 2, "maxLength": 80 },
+        "recipient": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "planName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "amount": { "type": "number" },
+        "payableAmount": { "type": "number" },
+        "countryCode": { "type": "string", "minLength": 2, "maxLength": 4 },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 6 },
+        "status": { "type": "string", "enum": ["pending", "processing", "completed", "failed"] },
+        "reference": { "type": "string", "maxLength": 120 },
+        "tokenOrPin": { "type": "string", "maxLength": 120 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userEmail", "serviceType", "provider", "recipient", "planName", "amount", "payableAmount", "countryCode", "currency", "status", "reference", "createdAt", "updatedAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "User-targeted notification or platform announcement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 600 },
+        "type": { "type": "string", "enum": ["deposit", "withdrawal", "task", "referral", "announcement", "support"] },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "title", "message", "type", "isRead", "createdAt"]
+    },
+    "SupportTicket": {
+      "title": "SupportTicket",
+      "description": "Customer support inquiry and admin response thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "userEmail": { "type": "string", "maxLength": 180 },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 180 },
+        "category": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "message": { "type": "string", "minLength": 5, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "resolved"] },
+        "adminReply": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "userName", "userEmail", "subject", "category", "message", "status", "createdAt", "updatedAt"]
+    },
+    "AdminAccount": {
+      "title": "AdminAccount",
+      "description": "Registry of platform administrators for role verification.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "format": "email", "maxLength": 180 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "role": { "type": "string", "enum": ["super_admin", "admin"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "name", "role", "createdAt"]
+    },
+    "WebsiteSettings": {
+      "title": "WebsiteSettings",
+      "description": "Global platform configuration editable by administrators.",
+      "type": "object",
+      "properties": {
+        "siteName": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "logoUrl": { "type": "string", "maxLength": 500 },
+        "primaryColor": { "type": "string", "maxLength": 20 },
+        "accentColor": { "type": "string", "maxLength": 20 },
+        "minWithdrawal": { "type": "number" },
+        "minQualifyingDeposit": { "type": "number" },
+        "referralReward": { "type": "number" },
+        "tiktokFollowReward": { "type": "number" },
+        "tiktokLikeReward": { "type": "number" },
+        "instagramFollowReward": { "type": "number" },
+        "instagramLikeReward": { "type": "number" },
+        "facebookFollowReward": { "type": "number" },
+        "facebookLikeReward": { "type": "number" },
+        "otherFollowReward": { "type": "number" },
+        "announcementBanner": { "type": "string", "maxLength": 300 },
+        "whatsappNumber": { "type": "string", "maxLength": 32 },
+        "depositBank": { "type": "string", "maxLength": 64 },
+        "depositAccountNumber": { "type": "string", "maxLength": 32 },
+        "depositAccountName": { "type": "string", "maxLength": 120 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["siteName", "primaryColor", "accentColor", "minWithdrawal", "minQualifyingDeposit", "referralReward", "depositBank", "depositAccountNumber", "depositAccountName", "updatedAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128 },
+        "adminUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "adminEmail": { "type": "string", "maxLength": 180 },
+        "action": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "targetType": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "details": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "adminUid", "adminEmail", "action", "targetType", "targetId", "details", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/User" }, "description": "Private user account records" },
+    "/profiles/{uid}": { "schema": { "$ref": "#/entities/Profile" }, "description": "Non-PII public profile summaries" },
+    "/referral_codes/{code}": { "schema": { "$ref": "#/entities/ReferralCode" }, "description": "Referral code lookup directory" },
+    "/wallets/{uid}": { "schema": { "$ref": "#/entities/Wallet" }, "description": "User wallet balances and totals" },
+    "/deposits/{depositId}": { "schema": { "$ref": "#/entities/Deposit" }, "description": "Deposit requests and receipt verifications" },
+    "/withdrawals/{withdrawalId}": { "schema": { "$ref": "#/entities/Withdrawal" }, "description": "Withdrawal requests and payout history" },
+    "/transactions/{txId}": { "schema": { "$ref": "#/entities/Transaction" }, "description": "Financial transaction ledger" },
+    "/tasks/{taskId}": { "schema": { "$ref": "#/entities/Task" }, "description": "Social earning tasks" },
+    "/task_submissions/{submissionId}": { "schema": { "$ref": "#/entities/TaskSubmission" }, "description": "User task completion proofs" },
+    "/referrals/{referralId}": { "schema": { "$ref": "#/entities/Referral" }, "description": "Referral tracking and reward status" },
+    "/service_orders/{orderId}": { "schema": { "$ref": "#/entities/ServiceOrder" }, "description": "Digital utility and airtime-to-cash orders" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User notifications" },
+    "/support_tickets/{ticketId}": { "schema": { "$ref": "#/entities/SupportTicket" }, "description": "Customer support tickets" },
+    "/admins/{uid}": { "schema": { "$ref": "#/entities/AdminAccount" }, "description": "Admin role directory" },
+    "/website_settings/{docId}": { "schema": { "$ref": "#/entities/WebsiteSettings" }, "description": "Platform configuration settings" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Admin audit trail" }
+  }
+}

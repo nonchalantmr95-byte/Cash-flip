@@ -1,0 +1,6 @@
+{
+  "name": "CASHFLIP",
+  "description": "Earn from verified social tasks, convert airtime to cash, pay utility bills, and manage your digital wallet.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
